@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tarjeta Navideña Personalizada ✨</title>
+  <meta name="description" content="Tienes una tarjeta navideña especial esperándote. Ingresa tu código para abrir tu sobre." />
+  <meta property="og:title" content="✨ Tienes una Tarjeta Navideña Especial" />
+  <meta property="og:description" content="Ingresa tu código navideño para descubrir tu mensaje personalizado." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#070d1f" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✨</text></svg>" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Lienzo animado: estrellas, nieve cayendo y destellos dorados -->
+  <canvas id="sky-canvas" aria-hidden="true"></canvas>
+  <!-- Lienzo frontal para ráfagas visibles de brillos y corazones -->
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- Guirnalda superior de luces cálidas -->
+  <div class="fairy-lights" aria-hidden="true">
+    <span class="bulb"></span>
+    <span class="bulb"></span>
+    <span class="bulb"></span>
+    <span class="bulb"></span>
+    <span class="bulb"></span>
+    <span class="bulb"></span>
+    <span class="bulb"></span>
+    <span class="bulb"></span>
+    <span class="bulb"></span>
+    <span class="bulb"></span>
+    <span class="bulb"></span>
+    <span class="bulb"></span>
+  </div>
+
+  <!-- Barra flotante de música con volumen regulado -->
+  <aside class="audio-bar" aria-label="Controles de música navideña">
+    <button
+      id="audio-toggle"
+      class="audio-btn"
+      type="button"
+      aria-label="Reproducir o pausar música"
+      aria-pressed="false"
+      title="Reproducir / Pausar música"
+    >
+      <span id="audio-icon" aria-hidden="true">🔇</span>
+    </button>
+
+    <div class="volume-control">
+      <label for="volume-slider" class="sr-only">Volumen de la música</label>
+      <input
+        id="volume-slider"
+        type="range"
+        min="0"
+        max="100"
+        value="25"
+        aria-label="Nivel de volumen"
+      />
+      <span id="volume-label" class="volume-pct">25%</span>
+    </div>
+
+    <div class="song-picker-wrap">
+      <button
+        id="song-menu-btn"
+        class="audio-btn song-btn"
+        type="button"
+        aria-expanded="false"
+        aria-controls="song-menu"
+        title="Elegir melodía navideña"
+      >
+        <span aria-hidden="true">🎵</span>
+        <span id="current-song-name" class="song-name">Noche de Paz</span>
+      </button>
+
+      <div id="song-menu" class="song-menu" hidden role="menu" aria-label="Lista de melodías navideñas">
+        <p class="song-menu-title">Elige una melodía</p>
+        <ul id="song-list" class="song-list"></ul>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Banner discreto si el navegador pausó el autoplay al inicio -->
+  <div id="audio-hint" class="audio-hint" hidden>
+    Toca en cualquier parte para activar Noche de Paz 🎶
+  </div>
+
+  <!-- VISTA 1: Pantalla de acceso por código secreto (UN SOLO ENLACE) -->
+  <main id="code-view" class="stage">
+    <section class="code-card" aria-label="Acceso con código navideño">
+      <div class="card-corner tl" aria-hidden="true"></div>
+      <div class="card-corner tr" aria-hidden="true"></div>
+      <div class="card-corner bl" aria-hidden="true"></div>
+      <div class="card-corner br" aria-hidden="true"></div>
+
+      <div class="card-emblem" aria-hidden="true">✦ ★ ✦</div>
+      <div class="eyebrow">Navidad <span class="js-year">2026</span></div>
+      <h1 class="code-title">Tienes una tarjeta especial</h1>
+      <p class="code-subtitle">
+        Ingresa el código que recibiste para descubrir tu sobre navideño personalizado.
+      </p>
+
+      <form id="code-form" class="code-form" autocomplete="off">
+        <label for="code-input" class="sr-only">Código secreto</label>
+        <input
+          id="code-input"
+          class="code-input"
+          type="text"
+          placeholder="Escribe tu código aquí..."
+          maxlength="24"
+          required
+        />
+        <button class="btn-primary code-submit" type="submit">
+          Descubrir mi tarjeta ✨
+        </button>
+      </form>
+
+      <p id="code-error" class="code-error" role="alert" hidden>
+        Ese código no coincide con ninguna tarjeta. Revisa e inténtalo de nuevo ✨
+      </p>
+
+      <p class="code-footer js-sender">Con mucho cariño, Camilo</p>
+    </section>
+  </main>
+
+  <!-- VISTA 2: Tarjeta personalizada con sobre interactivo -->
+  <main id="card-view" class="stage" hidden>
+    <button id="back-btn" class="back-pill" type="button">
+      ← Ingresar otro código
+    </button>
+
+    <!-- Sobre interactivo cerrado -->
+    <section id="envelope-stage" class="envelope-stage" aria-label="Sobre navideño cerrado">
+      <div class="eyebrow">✦ Navidad <span class="js-year">2026</span> ✦</div>
+      <h1 class="stage-title">Tienes una tarjeta especial</h1>
+
+      <button
+        id="envelope-btn"
+        class="envelope"
+        type="button"
+        aria-label="Abrir sobre navideño"
+      >
+        <div class="envelope-back"></div>
+        <div class="envelope-letter-peek">
+          <span class="peek-star">✦</span>
+          <span class="peek-line"></span>
+          <span class="peek-line short"></span>
+        </div>
+        <div class="envelope-pocket"></div>
+        <div class="envelope-flap"></div>
+        <div id="wax-seal" class="wax-seal" aria-hidden="true">
+          <span id="wax-seal-icon">❄</span>
+        </div>
+        <div class="envelope-recipient">
+          <span class="recipient-label">Para:</span>
+          <strong id="envelope-name" class="recipient-name">Familiar</strong>
+        </div>
+      </button>
+
+      <p class="tap-hint">Toca el sobre para abrir tu tarjeta ✨</p>
+    </section>
+
+    <!-- Tarjeta desplegada al abrir el sobre (con muñecos de nieve giratorios a los costados) -->
+    <div id="opened-card-layout" class="opened-card-layout" hidden>
+      <button class="snowman-side snowman-left" type="button" aria-label="Muñeco de nieve giratorio izquierdo" title="¡Tócame para más brillos!">
+        <div class="snowman-spinner">
+          <svg class="snowman-svg" viewBox="0 0 180 230" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <radialGradient id="snowGradL" cx="38%" cy="32%" r="68%">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="68%" stop-color="#e3ecff" />
+                <stop offset="100%" stop-color="#b7c9ec" />
+              </radialGradient>
+              <linearGradient id="scarfRedL" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#e0485a" />
+                <stop offset="100%" stop-color="#9e1f32" />
+              </linearGradient>
+              <linearGradient id="goldBandL" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#ffe6a3" />
+                <stop offset="50%" stop-color="#f5d076" />
+                <stop offset="100%" stop-color="#c9932c" />
+              </linearGradient>
+              <linearGradient id="hatGradL" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#253b6e" />
+                <stop offset="100%" stop-color="#0d1836" />
+              </linearGradient>
+            </defs>
+            <!-- Base nevada brillante -->
+            <ellipse cx="90" cy="206" rx="56" ry="12" fill="rgba(245, 208, 118, 0.22)" />
+            <ellipse cx="90" cy="204" rx="46" ry="9" fill="#dce8ff" stroke="#f5d076" stroke-width="1.5" />
+            <!-- Brazos de ramita -->
+            <path d="M52 132 L22 108 M28 113 L18 117 M32 116 L28 100" stroke="#7c5333" stroke-width="4.5" stroke-linecap="round" fill="none" />
+            <path d="M128 132 L158 108 M152 113 L162 117 M148 116 L152 100" stroke="#7c5333" stroke-width="4.5" stroke-linecap="round" fill="none" />
+            <!-- Cuerpo inferior -->
+            <circle cx="90" cy="166" r="40" fill="url(#snowGradL)" />
+            <!-- Cuerpo medio -->
+            <circle cx="90" cy="122" r="30" fill="url(#snowGradL)" />
+            <!-- Botones dorados -->
+            <circle cx="90" cy="120" r="3.6" fill="url(#goldBandL)" />
+            <circle cx="90" cy="134" r="3.6" fill="url(#goldBandL)" />
+            <circle cx="90" cy="154" r="4" fill="url(#goldBandL)" />
+            <circle cx="90" cy="170" r="4" fill="url(#goldBandL)" />
+            <!-- Cabeza -->
+            <circle cx="90" cy="76" r="24" fill="url(#snowGradL)" />
+            <!-- Bufanda roja con detalles dorados -->
+            <path d="M66 94 Q90 106 114 94 L112 106 Q90 116 68 106 Z" fill="url(#scarfRedL)" />
+            <path d="M100 100 L114 134 L102 137 L91 104 Z" fill="url(#scarfRedL)" />
+            <line x1="99" y1="128" x2="112" y2="125" stroke="#f5d076" stroke-width="2.5" stroke-linecap="round" />
+            <!-- Rostro -->
+            <circle cx="81" cy="72" r="3" fill="#16213e" />
+            <circle cx="80" cy="71" r="1" fill="#ffffff" />
+            <circle cx="99" cy="72" r="3" fill="#16213e" />
+            <circle cx="98" cy="71" r="1" fill="#ffffff" />
+            <ellipse cx="75" cy="79" rx="4.2" ry="2.6" fill="#ff9eb5" opacity="0.65" />
+            <ellipse cx="105" cy="79" rx="4.2" ry="2.6" fill="#ff9eb5" opacity="0.65" />
+            <!-- Nariz zanahoria -->
+            <polygon points="90,75 110,80 90,83" fill="#ff8a3d" />
+            <!-- Sonrisa -->
+            <path d="M81 86 Q90 93 99 86" stroke="#1b2848" stroke-width="2.2" stroke-linecap="round" fill="none" />
+            <!-- Sombrero elegante azul noche y oro -->
+            <ellipse cx="90" cy="54" rx="28" ry="6" fill="url(#hatGradL)" stroke="#f5d076" stroke-width="1.2" />
+            <rect x="70" y="24" width="40" height="30" rx="5" fill="url(#hatGradL)" />
+            <rect x="70" y="44" width="40" height="7" fill="url(#goldBandL)" />
+            <!-- Estrellita en el sombrero -->
+            <text x="90" y="39" text-anchor="middle" font-size="11" fill="#ffe6a3">★</text>
+          </svg>
+        </div>
+      </button>
+
+      <article id="letter-card" class="letter-card" aria-live="polite">
+        <div class="card-corner tl" aria-hidden="true"></div>
+        <div class="card-corner tr" aria-hidden="true"></div>
+        <div class="card-corner bl" aria-hidden="true"></div>
+        <div class="card-corner br" aria-hidden="true"></div>
+
+        <header class="card-header">
+          <div id="card-emblem" class="card-emblem" aria-hidden="true">✦ ★ ✦</div>
+          <p class="card-badge" id="card-badge">Para alguien muy especial</p>
+          <h2 id="card-greeting" class="card-greeting">¡Feliz Navidad!</h2>
+          <p id="card-cintillo" class="card-cintillo" hidden></p>
+        </header>
+
+        <div class="card-divider" aria-hidden="true">
+          <span></span><i>❄</i><span></span>
+        </div>
+
+        <div class="card-body">
+          <p id="card-message" class="card-message"></p>
+          <p id="card-posdata" class="card-posdata"></p>
+        </div>
+
+        <div id="gift-section" class="gift-section">
+          <button id="gift-btn" class="gift-trigger" type="button">
+            <span class="gift-icon" aria-hidden="true">🎁</span>
+            <span class="gift-label">Toca tu regalo sorpresa</span>
+          </button>
+
+          <div id="gift-reveal" class="gift-reveal" hidden aria-live="polite">
+            <p id="gift-tag" class="gift-tag">🎁 Sorpresa navideña</p>
+            <h3 id="gift-title" class="gift-title">Vale especial</h3>
+            <p id="gift-text" class="gift-text"></p>
+          </div>
+        </div>
+
+        <footer class="card-footer">
+          <p id="card-sender" class="card-sender"></p>
+          <p class="card-year">Navidad <span class="js-year">2026</span></p>
+        </footer>
+
+        <div class="card-actions">
+          <button id="sparkle-btn" class="btn-secondary" type="button">
+            ✨ Más brillos
+          </button>
+          <button id="close-envelope-btn" class="btn-ghost" type="button">
+            Volver a cerrar sobre
+          </button>
+        </div>
+      </article>
+
+      <button class="snowman-side snowman-right" type="button" aria-label="Muñeco de nieve giratorio derecho" title="¡Tócame para más brillos!">
+        <div class="snowman-spinner">
+          <svg class="snowman-svg" viewBox="0 0 180 230" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <radialGradient id="snowGradR" cx="38%" cy="32%" r="68%">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="68%" stop-color="#e3ecff" />
+                <stop offset="100%" stop-color="#b7c9ec" />
+              </radialGradient>
+              <linearGradient id="scarfGoldR" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#f7d57c" />
+                <stop offset="100%" stop-color="#b87c19" />
+              </linearGradient>
+              <linearGradient id="hatGradR" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#253b6e" />
+                <stop offset="100%" stop-color="#0d1836" />
+              </linearGradient>
+            </defs>
+            <!-- Base nevada brillante -->
+            <ellipse cx="90" cy="206" rx="56" ry="12" fill="rgba(245, 208, 118, 0.22)" />
+            <ellipse cx="90" cy="204" rx="46" ry="9" fill="#dce8ff" stroke="#f5d076" stroke-width="1.5" />
+            <!-- Brazos de ramita -->
+            <path d="M52 132 L22 108 M28 113 L18 117 M32 116 L28 100" stroke="#7c5333" stroke-width="4.5" stroke-linecap="round" fill="none" />
+            <path d="M128 132 L158 108 M152 113 L162 117 M148 116 L152 100" stroke="#7c5333" stroke-width="4.5" stroke-linecap="round" fill="none" />
+            <!-- Cuerpo inferior -->
+            <circle cx="90" cy="166" r="40" fill="url(#snowGradR)" />
+            <!-- Cuerpo medio -->
+            <circle cx="90" cy="122" r="30" fill="url(#snowGradR)" />
+            <!-- Botones rojo navideño y oro -->
+            <circle cx="90" cy="120" r="3.6" fill="#d94558" />
+            <circle cx="90" cy="134" r="3.6" fill="#d94558" />
+            <circle cx="90" cy="154" r="4" fill="#d94558" />
+            <circle cx="90" cy="170" r="4" fill="#d94558" />
+            <!-- Cabeza -->
+            <circle cx="90" cy="76" r="24" fill="url(#snowGradR)" />
+            <!-- Bufanda dorada cálida -->
+            <path d="M66 94 Q90 106 114 94 L112 106 Q90 116 68 106 Z" fill="url(#scarfGoldR)" />
+            <path d="M80 100 L66 134 L78 137 L89 104 Z" fill="url(#scarfGoldR)" />
+            <line x1="68" y1="125" x2="81" y2="128" stroke="#fff4d2" stroke-width="2.5" stroke-linecap="round" />
+            <!-- Rostro -->
+            <circle cx="81" cy="72" r="3" fill="#16213e" />
+            <circle cx="80" cy="71" r="1" fill="#ffffff" />
+            <circle cx="99" cy="72" r="3" fill="#16213e" />
+            <circle cx="98" cy="71" r="1" fill="#ffffff" />
+            <ellipse cx="75" cy="79" rx="4.2" ry="2.6" fill="#ff9eb5" opacity="0.65" />
+            <ellipse cx="105" cy="79" rx="4.2" ry="2.6" fill="#ff9eb5" opacity="0.65" />
+            <!-- Nariz zanahoria -->
+            <polygon points="90,75 70,80 90,83" fill="#ff8a3d" />
+            <!-- Sonrisa -->
+            <path d="M81 86 Q90 93 99 86" stroke="#1b2848" stroke-width="2.2" stroke-linecap="round" fill="none" />
+            <!-- Sombrero elegante azul noche y cinta roja -->
+            <ellipse cx="90" cy="54" rx="28" ry="6" fill="url(#hatGradR)" stroke="#f5d076" stroke-width="1.2" />
+            <rect x="70" y="24" width="40" height="30" rx="5" fill="url(#hatGradR)" />
+            <rect x="70" y="44" width="40" height="7" fill="#d94558" />
+            <!-- Copo en el sombrero -->
+            <text x="90" y="39" text-anchor="middle" font-size="11" fill="#ffe6a3">❄</text>
+          </svg>
+        </div>
+      </button>
+    </div>
+  </main>
+
+  <!-- VISTA 3: Panel de Camilo (al ingresar el código CAMILO) -->
+  <main id="gallery-view" class="gallery" hidden>
+    <button id="exit-admin-btn" class="back-pill" type="button">
+      ← Volver al inicio
+    </button>
+
+    <header class="gallery-header">
+      <div class="eyebrow">✦ Panel de Camilo · Navidad <span class="js-year">2026</span> ✦</div>
+      <h1 class="gallery-title">Tus 9 Tarjetas y Códigos</h1>
+      <p class="gallery-subtitle">
+        7 tarjetas individuales y 2 para tus abuelos. Todos entran con el <strong>mismo enlace</strong>
+        y cada familiar escribe su código único para ver únicamente su tarjeta.
+      </p>
+    </header>
+
+    <section id="gallery-grid" class="gallery-grid" aria-label="Lista de las 9 tarjetas"></section>
+  </main>
+
+  <!-- Toast de confirmación -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="tarjetas.js"></script>
+  <script src="musica.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
