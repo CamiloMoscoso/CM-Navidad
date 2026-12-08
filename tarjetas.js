@@ -20,7 +20,7 @@
   window.NAVIDAD_TARJETAS = [
     {
       id: "cynthia",
-      codigo: "CYN-ESTRELLA",
+      codigo: "4829",
       tipo: "individual",
       nombre: "Cynthia",
       relacion: "Mamá",
@@ -41,7 +41,7 @@
     },
     {
       id: "dionicio",
-      codigo: "DIO-ROBLE26",
+      codigo: "7391",
       tipo: "individual",
       nombre: "Dionicio",
       relacion: "Papá",
@@ -62,7 +62,7 @@
     },
     {
       id: "dayanna",
-      codigo: "DAYA-CIELO26",
+      codigo: "2514",
       tipo: "individual",
       corazones: true,
       nombre: "Dayanna",
@@ -84,7 +84,7 @@
     },
     {
       id: "johana",
-      codigo: "JOHA-PAZ26",
+      codigo: "6083",
       tipo: "individual",
       nombre: "Sra. Johana",
       relacion: "Mamá de Dayanna (Respeto)",
@@ -100,7 +100,7 @@
     },
     {
       id: "valeria",
-      codigo: "VALE-LUZ26",
+      codigo: "9174",
       tipo: "individual",
       nombre: "Valeria",
       relacion: "Hermana de Dayanna (Respeto)",
@@ -116,7 +116,7 @@
     },
     {
       id: "luis-alfredo",
-      codigo: "LUIS-NOBLE26",
+      codigo: "3642",
       tipo: "individual",
       nombre: "Sr. Luis Alfredo",
       relacion: "Abuelo de Dayanna (Respeto)",
@@ -132,7 +132,7 @@
     },
     {
       id: "maria-esther",
-      codigo: "ESTHER-CALMA26",
+      codigo: "8527",
       tipo: "individual",
       nombre: "Sra. María Esther",
       relacion: "Abuela de Dayanna (Respeto)",
@@ -148,7 +148,7 @@
     },
     {
       id: "beatriz-adelino",
-      codigo: "BYA-HOGAR26",
+      codigo: "5904",
       tipo: "pareja",
       nombre: "Beatriz y Adelino",
       relacion: "Abuelos maternos",
@@ -163,7 +163,7 @@
     },
     {
       id: "alfredo-susana",
-      codigo: "AYS-SOL26",
+      codigo: "1468",
       tipo: "pareja",
       nombre: "Alfredo y Susana",
       relacion: "Abuelos paternos",

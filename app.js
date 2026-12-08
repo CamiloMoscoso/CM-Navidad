@@ -281,10 +281,14 @@
       });
 
       card.querySelector(".js-copy").addEventListener("click", async () => {
-        const textoCopiar = `🎄 ¡Feliz Navidad, ${tarjeta.nombre}! Tu código secreto para abrir tu tarjeta es: ${tarjeta.codigo}`;
+        const esWeb = window.location.protocol.startsWith("http");
+        const urlPublica = `${window.location.origin}${window.location.pathname}`;
+        const textoCopiar = esWeb
+          ? `🎄 ¡Feliz Navidad, ${tarjeta.nombre}!\n✨ Abre tu tarjeta aquí: ${urlPublica}\n🔑 Tu código secreto: ${tarjeta.codigo}`
+          : `🎄 ¡Feliz Navidad, ${tarjeta.nombre}! Tu código secreto para abrir tu tarjeta es: ${tarjeta.codigo}`;
         try {
           await navigator.clipboard.writeText(textoCopiar);
-          mostrarToast(`Código ${tarjeta.codigo} copiado ✨`);
+          mostrarToast(`Mensaje y código ${tarjeta.codigo} copiados ✨`);
         } catch {
           mostrarToast(`Código de ${tarjeta.nombre}: ${tarjeta.codigo}`);
         }
